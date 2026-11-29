@@ -112,8 +112,6 @@ export default function CambiarEstadoCorrespondencia({
           gap: '14px',
         }}
       >
-        <h3>Cambiar estado del documento</h3>
-
         <p>
           <strong>Referencia:</strong> {referencia}
         </p>
