@@ -316,7 +316,6 @@ export default function Correspondencia({
             token={token}
             documento={detalleSeleccionado}
             documentos={documentos}
-            alCerrar={() => setDetalleSeleccionadoId(null)}
             alActualizar={actualizarTabla}
           />
         </ModalCorrespondencia>
