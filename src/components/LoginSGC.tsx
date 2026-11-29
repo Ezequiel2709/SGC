@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
-  Eye, EyeOff, Info, Layers3, LockKeyhole,
+  Eye, EyeOff, Layers3, LockKeyhole,
   LogIn, Mail, MonitorCog, Moon, Sun,
 } from 'lucide-react';
 import escudoFini from '../assets/fini-escudo-login.png';
@@ -18,6 +18,7 @@ type Props = {
   onCorreoChange: (valor: string) => void;
   onPasswordChange: (valor: string) => void;
   onSubmit: (evento: FormEvent<HTMLFormElement>) => void;
+  onRecuperar: () => void;
 };
 
 function leerTema(): Tema {
@@ -38,12 +39,11 @@ function correoRecordado(): string {
 
 export default function LoginSGC({
   correo, password, cargando, mensaje,
-  onCorreoChange, onPasswordChange, onSubmit,
+  onCorreoChange, onPasswordChange, onSubmit, onRecuperar,
 }: Props) {
   const [tema, setTema] = useState<Tema>(leerTema);
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [recordarCorreo, setRecordarCorreo] = useState(() => correoRecordado().length > 0);
-  const [mostrarAyuda, setMostrarAyuda] = useState(false);
 
   useEffect(() => {
     // Compartir la preferencia con el panel después del inicio de sesión.
@@ -167,18 +167,9 @@ export default function LoginSGC({
                     <span>Recordar mi correo</span>
                   </label>
                   <button type="button" className="sgc-login-olvido"
-                    onClick={() => setMostrarAyuda(valor => !valor)}
-                    aria-expanded={mostrarAyuda}
-                    aria-controls="sgc-login-ayuda"
+                    onClick={onRecuperar}
                   >¿Olvidaste tu contraseña?</button>
                 </div>
-
-                {mostrarAyuda && (
-                  <div id="sgc-login-ayuda" className="sgc-login-ayuda" role="status">
-                    <Info size={18} aria-hidden="true" />
-                    <span>La recuperación automática todavía no está habilitada. Solicita a la Dirección de Carrera que te ayude a recuperar tu acceso.</span>
-                  </div>
-                )}
 
                 {mensaje && <p className="sgc-login-error" role="alert">{mensaje}</p>}
 
