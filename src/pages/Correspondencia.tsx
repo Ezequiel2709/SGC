@@ -5,6 +5,7 @@ import { obtenerCorrespondencia } from '../lib/backend';
 import FormularioCorrespondencia from '../components/FormularioCorrespondencia';
 import CambiarEstadoCorrespondencia from '../components/CambiarEstadoCorrespondencia';
 import DetalleCorrespondencia from '../components/DetalleCorrespondencia';
+import ModalCorrespondencia from '../components/ModalCorrespondencia';
 
 type TipoDocumento = 'recibida' | 'expedida';
 
@@ -283,31 +284,42 @@ export default function Correspondencia({
       )}
 
       {documentoSeleccionado && (
-        <CambiarEstadoCorrespondencia
-          key={`${documentoSeleccionado.id}-${documentoSeleccionado.estado}`}
-          token={token}
-          documentoId={documentoSeleccionado.id}
-          referencia={documentoSeleccionado.referencia}
-          estadoActual={documentoSeleccionado.estado}
-          alGuardar={() => {
-            setDocumentoSeleccionado(null);
-            actualizarTabla();
-          }}
-          alCancelar={() =>
-            setDocumentoSeleccionado(null)
-          }
-        />
+        <ModalCorrespondencia
+          titulo="Cambiar estado"
+          descripcion={documentoSeleccionado.referencia}
+          onCerrar={() => setDocumentoSeleccionado(null)}
+        >
+          <CambiarEstadoCorrespondencia
+            key={`${documentoSeleccionado.id}-${documentoSeleccionado.estado}`}
+            token={token}
+            documentoId={documentoSeleccionado.id}
+            referencia={documentoSeleccionado.referencia}
+            estadoActual={documentoSeleccionado.estado}
+            alGuardar={() => {
+              setDocumentoSeleccionado(null);
+              actualizarTabla();
+            }}
+            alCancelar={() => setDocumentoSeleccionado(null)}
+          />
+        </ModalCorrespondencia>
       )}
 
       {detalleSeleccionado && (
-        <DetalleCorrespondencia
-          key={detalleSeleccionado.id}
-          token={token}
-          documento={detalleSeleccionado}
-          documentos={documentos}
-          alCerrar={() => setDetalleSeleccionadoId(null)}
-          alActualizar={actualizarTabla}
-        />
+        <ModalCorrespondencia
+          titulo={`Detalle de correspondencia · #${detalleSeleccionado.id}`}
+          descripcion={detalleSeleccionado.referencia}
+          ancho="amplio"
+          onCerrar={() => setDetalleSeleccionadoId(null)}
+        >
+          <DetalleCorrespondencia
+            key={detalleSeleccionado.id}
+            token={token}
+            documento={detalleSeleccionado}
+            documentos={documentos}
+            alCerrar={() => setDetalleSeleccionadoId(null)}
+            alActualizar={actualizarTabla}
+          />
+        </ModalCorrespondencia>
       )}
 
       {cargando && (
