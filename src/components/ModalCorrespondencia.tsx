@@ -15,6 +15,8 @@ export default function ModalCorrespondencia({
   titulo, descripcion, onCerrar, children, ancho = 'normal',
 }: Props) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const cerrarRef = useRef(onCerrar);
+  cerrarRef.current = onCerrar;
 
   useEffect(() => {
     const focoAnterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -25,7 +27,7 @@ export default function ModalCorrespondencia({
     function manejarTecla(evento: KeyboardEvent) {
       if (evento.key === 'Escape') {
         evento.preventDefault();
-        onCerrar();
+        cerrarRef.current();
       }
       if (evento.key === 'Tab') {
         const controles = modalRef.current?.querySelectorAll<HTMLElement>(
@@ -54,7 +56,7 @@ export default function ModalCorrespondencia({
       document.body.style.overflow = overflowAnterior;
       focoAnterior?.focus();
     };
-  }, [onCerrar]);
+  }, []);
 
   return createPortal(
     <div className="sgc-cor-modal-fondo" onMouseDown={(evento) => {
