@@ -34,8 +34,8 @@ function configuracionCorreo(): { apiKey: string; from: string; url: URL } | nul
   if (!apiKey || !from || !baseUrl) return null;
   try {
     const url = new URL(baseUrl);
-    const localhost = ['localhost', '127.0.0.1'].includes(url.hostname);
-    if ((url.protocol !== 'https:' && !(localhost && url.protocol === 'http:'))
+    const permitirHttpEnDesarrollo = process.env.NODE_ENV !== 'production' && url.protocol === 'http:';
+    if ((url.protocol !== 'https:' && !permitirHttpEnDesarrollo)
       || url.username || url.password || url.search || url.hash) return null;
     return { apiKey, from, url };
   } catch {
