@@ -28,7 +28,6 @@ type Props = {
   token: string;
   documento: Documento;
   documentos: { id: string; tipo: 'recibida' | 'expedida'; referencia: string; codigo: string }[];
-  alCerrar: () => void;
   alActualizar: () => void;
 };
 
@@ -42,7 +41,7 @@ function validarArchivo(archivo: File | null): string | null {
 }
 function fechaCorta(valor: string) { return valor ? valor.slice(0, 10) : 'Sin registrar'; }
 
-export default function DetalleCorrespondencia({ token, documento, documentos, alCerrar, alActualizar }: Props) {
+export default function DetalleCorrespondencia({ token, documento, documentos, alActualizar }: Props) {
   const [historial, setHistorial] = useState<MovimientoCorrespondencia[]>([]);
   const [relaciones, setRelaciones] = useState<RelacionCorrespondencia[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -117,10 +116,6 @@ export default function DetalleCorrespondencia({ token, documento, documentos, a
 
   return (
     <section className="sgc-modulo-destacado" style={{ display: 'block', marginBottom: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
-        <h3>Detalle de correspondencia · #{documento.id}</h3>
-        <button type="button" onClick={alCerrar}>Cerrar detalle</button>
-      </div>
       <div style={estiloSeccion}>
         <p><strong>Referencia:</strong> {documento.referencia}</p>
         <p><strong>Tipo:</strong> {documento.tipo} · <strong>Estado:</strong> {documento.estado.replaceAll('_', ' ')}</p>
