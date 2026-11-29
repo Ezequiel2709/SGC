@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { iniciarSesion, type Usuario } from './lib/backend';
 import Sidebar, { type Modulo } from './components/Sidebar';
 import Header from './components/Header';
@@ -11,6 +11,13 @@ import Titulaciones from './pages/Titulaciones';
 import './styles/dashboard.css';
 import './styles/dashboard-redisenio.css';
 import LoginSGC from './components/LoginSGC';
+import RecuperarPassword from './components/RecuperarPassword';
+
+function leerTokenDeRecuperacion(): string {
+  const parametros = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const token = parametros.get('recuperar') ?? '';
+  return /^[a-f0-9]{64}$/.test(token) ? token : '';
+}
 
 function App() {
   const [correo, setCorreo] = useState('');
@@ -20,6 +27,14 @@ function App() {
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(false);
   const [moduloActivo, setModuloActivo] = useState<Modulo>('inicio');
+  const [tokenRecuperacion, setTokenRecuperacion] = useState(leerTokenDeRecuperacion);
+  const [mostrarRecuperacion, setMostrarRecuperacion] = useState(() => Boolean(leerTokenDeRecuperacion()));
+
+  useEffect(() => {
+    if (tokenRecuperacion) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [tokenRecuperacion]);
 
   async function manejarInicioSesion(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -86,6 +101,7 @@ function App() {
   }
 
   return (
+    <>
     <LoginSGC
       correo={correo}
       password={password}
@@ -94,7 +110,15 @@ function App() {
       onCorreoChange={setCorreo}
       onPasswordChange={setPassword}
       onSubmit={manejarInicioSesion}
+      onRecuperar={() => setMostrarRecuperacion(true)}
     />
+    {mostrarRecuperacion && (
+      <RecuperarPassword
+        tokenInicial={tokenRecuperacion}
+        onCerrar={() => { setMostrarRecuperacion(false); setTokenRecuperacion(''); }}
+      />
+    )}
+    </>
   );
 }
 
