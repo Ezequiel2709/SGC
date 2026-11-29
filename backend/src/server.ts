@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { pool } from './db.js';
 import authRouter from './routes/auth.js';
+import recuperacionPasswordRouter from './routes/recuperacion-password.js';
 import correspondenciaRouter from './routes/correspondencia.js';
 import plantelRouter from './routes/plantel.js';
 import asistenciaDocenteRouter from './routes/asistencia-docente.js';
@@ -66,6 +67,7 @@ app.use(cors({
 app.use(express.json());
 
 app.use('/api/auth', authRouter);
+app.use('/api/auth', recuperacionPasswordRouter);
 
 // Correspondencia: Directora y Secretaria.
 app.use('/api/correspondencia', autenticar,
