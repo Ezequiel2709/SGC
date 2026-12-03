@@ -213,3 +213,31 @@
   .dp16-sin-registro-filtros { grid-template-columns:1fr; }
   .dp16-sin-registro-lista { max-height:40dvh; }
 }
+
+
+/* Campana del portal docente: una sola instancia, tanto en escritorio como móvil. */
+.dp16-acciones-encabezado { display:flex; align-items:center; gap:10px; }
+.docente-portal16 .sgc-notif-boton { color:var(--dp-text);background:var(--dp-surface);border-color:var(--dp-border); }
+@media (max-width: 760px) {
+  /* El portal docente oculta el Header general en móvil. La campana se
+     sitúa en su encabezado azul, junto al botón de actualizar. */
+  .docente-portal16 .sgc-notif {
+    position:fixed;
+    z-index:75;
+    top:14px;
+    right:73px;
+  }
+  .docente-portal16 .sgc-notif-boton {
+    width:43px;
+    height:43px;
+    background:#163968;
+    color:#fff;
+    border-color:#4a6590;
+  }
+  .docente-portal16 .sgc-notif-panel {
+    top:77px;
+    left:12px;
+    right:12px;
+    max-height:calc(100dvh - 145px);
+  }
+}
