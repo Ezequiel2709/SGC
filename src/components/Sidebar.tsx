@@ -1,3 +1,5 @@
+import escudoFini from '../assets/fini-escudo-login.png';
+
 import {
   BookOpenCheck,
   ChevronRight,
@@ -52,7 +54,7 @@ export default function Sidebar({ moduloActivo, cambiarModulo, rol }: SidebarPro
   return (
     <aside className="sgc-sidebar" aria-label="Navegación del SGC">
       <div className="sgc-sidebar-logo">
-        <div className="sgc-marca" aria-hidden="true">SGC</div>
+        <div className="sgc-marca"><img className="sgc-marca-escudo" src={escudoFini} alt="Escudo de la FINI" /></div>
         <div className="sgc-marca-texto">
           <strong>Gestión de Carrera</strong>
           <span>Ingeniería en Sistemas</span>
