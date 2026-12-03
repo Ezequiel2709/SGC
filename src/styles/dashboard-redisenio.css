@@ -84,7 +84,26 @@ body { margin: 0; color: var(--sgc-texto); background: var(--sgc-fondo); font: 1
 }
 :root[data-sgc-tema='oscuro'] .sgc-sidebar { background: radial-gradient(circle at 5% 0%, rgba(44,82,150,.28), transparent 55%), linear-gradient(165deg, #071327, #0b1833); }
 .sgc-sidebar-logo { display:flex; align-items:center; gap:12px; padding:26px 19px 23px; border-bottom: 1px solid rgba(255,255,255,.09); }
-.sgc-marca { flex-shrink:0; width:48px; height:48px; border-radius:13px; display:grid; place-items:center; font-size:16px; letter-spacing:.8px; font-weight:800; color:white; background:linear-gradient(135deg,#2454aa 0%,#d23354 100%); box-shadow:0 6px 20px rgba(7,15,35,.22); }
+/* Escudo institucional original de FINI (mismo archivo del login). */
+.sgc-marca {
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  background: rgba(255,255,255,.98);
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 5px 16px rgba(0,9,31,.24);
+  overflow: hidden;
+}
+.sgc-marca-escudo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .sgc-marca-texto { display:flex;flex-direction:column;gap:2px;min-width:0; }
 .sgc-marca-texto strong { font-size:13px;color:#fff;font-weight:750;letter-spacing:.1px; }
 .sgc-marca-texto span { font-size:11px;color:#acc6ee; }
@@ -105,7 +124,25 @@ body { margin: 0; color: var(--sgc-texto); background: var(--sgc-fondo); font: 1
 .sgc-sidebar-footer small{color:#809bbe;}
 
 /* Barra superior */
-.sgc-header {min-height:91px; background:var(--sgc-superficie);border-bottom:1px solid var(--sgc-borde);display:flex;align-items:center;justify-content:space-between;gap:22px;padding:15px clamp(18px,2.5vw,42px);}
+/* La barra permanece visible mientras se desplaza el contenido principal. */
+.sgc-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  flex-shrink: 0;
+  min-height: 91px;
+  background: var(--sgc-superficie);
+  border-bottom: 1px solid var(--sgc-borde);
+  box-shadow: 0 4px 16px rgba(8,30,66,.075);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 15px clamp(18px,2.5vw,42px);
+}
+:root[data-sgc-tema='oscuro'] .sgc-header {
+  box-shadow: 0 4px 18px rgba(0,0,0,.26);
+}
 .sgc-header-titulo {min-width:0;}
 .sgc-header-miga {font-size:10px; font-weight:750;letter-spacing:.8px;text-transform:uppercase;color:var(--sgc-rojo);margin-bottom:5px;}
 .sgc-header-miga span {color:var(--sgc-texto-suave);padding:0 4px;}
