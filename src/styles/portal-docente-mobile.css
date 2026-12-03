@@ -188,3 +188,28 @@
   .dp16-fecha strong { font-size:14px; }
   .dp16-form-acciones { flex-direction:column; }
 }
+
+/* Clases pendientes de marcado: selector de correcciones, compatible claro/oscuro. */
+.dp16-sin-registro { display:grid; gap:13px; }
+.dp16-sin-registro-encabezado { display:grid; gap:4px; }
+.dp16-sin-registro-encabezado > strong { color:var(--dp-text);font-size:15px; }
+.dp16-sin-registro-encabezado > small { font-size:12px; }
+.dp16-sin-registro-filtros { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.dp16-sin-registro-filtros > div { min-width:0;display:grid;gap:6px; }
+.dp16-sin-registro-filtros label { margin:0;font-size:12px;font-weight:750;color:var(--dp-text); }
+.dp16-form .dp16-sin-registro-filtros select { width:100%;min-width:0; }
+.dp16-sin-registro-lista { min-width:0;max-height:300px;overflow-y:auto;margin:0;padding:7px;border:1px solid var(--dp-border);border-radius:12px;background:var(--dp-subtle);display:grid;gap:8px; }
+.dp16-sin-registro-lista legend { padding:0 6px;color:var(--dp-text);font-size:12px;font-weight:750; }
+.dp16-form .dp16-sin-registro-opcion { display:flex;align-items:flex-start;gap:12px;min-width:0;margin:0;padding:13px;border:1px solid var(--dp-border);border-radius:11px;background:var(--dp-surface);cursor:pointer;transition:border-color .15s,box-shadow .15s; }
+.dp16-form .dp16-sin-registro-opcion:hover { border-color:var(--dp-blue); }
+.dp16-form .dp16-sin-registro-opcion.seleccionada { border-color:var(--dp-blue);box-shadow:0 0 0 2px rgba(33,105,202,.14); }
+.dp16-form .dp16-sin-registro-opcion input[type='radio'] { flex:0 0 auto;width:18px;height:18px;min-height:18px;margin:3px 0 0;padding:0;accent-color:#145daf; }
+.dp16-sin-registro-datos { display:grid;gap:5px;min-width:0;flex:1;color:var(--dp-text);font-size:12.5px;font-weight:400; }
+.dp16-sin-registro-datos strong { font-size:13px;font-weight:800; }
+.dp16-sin-registro-datos > span { display:flex;align-items:center;gap:7px;color:var(--dp-muted);font-size:12px; }
+.dp16-sin-registro-datos > small { color:var(--dp-muted);font-size:11.5px;font-weight:650; }
+.dp16-sin-registro-vacio { border:1px dashed var(--dp-border);background:var(--dp-subtle);padding:15px;border-radius:10px;color:var(--dp-muted);font-size:12.5px; }
+@media(max-width:540px) {
+  .dp16-sin-registro-filtros { grid-template-columns:1fr; }
+  .dp16-sin-registro-lista { max-height:40dvh; }
+}
