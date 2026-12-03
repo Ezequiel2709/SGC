@@ -20,6 +20,7 @@ function App() {
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(false);
   const [moduloActivo, setModuloActivo] = useState<Modulo>('inicio');
+  const [abrirSolicitudesClave, setAbrirSolicitudesClave] = useState(0);
 
   async function manejarInicioSesion(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -39,6 +40,12 @@ function App() {
     }
   }
 
+  function irASolicitudes() {
+    setModuloActivo('asistencia');
+    setAbrirSolicitudesClave(valor => valor + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function cerrarSesion() {
     setToken(null);
     setUsuario(null);
@@ -53,7 +60,14 @@ function App() {
       <div className={usuario.rol === 'docente' ? 'sgc-layout sgc-layout-docente' : 'sgc-layout'}>
         <Sidebar moduloActivo={moduloActivo} cambiarModulo={setModuloActivo} rol={usuario.rol} />
         <div className="sgc-contenido-principal">
-          <Header nombreUsuario={usuario.nombre_completo} rol={usuario.rol} cerrarSesion={cerrarSesion} />
+          <Header
+            nombreUsuario={usuario.nombre_completo}
+            rol={usuario.rol}
+            token={token}
+            usuarioId={usuario.id}
+            onAbrirSolicitudes={irASolicitudes}
+            cerrarSesion={cerrarSesion}
+          />
           <main className="sgc-contenido">
             {moduloActivo === 'inicio' && (
               <Dashboard
@@ -68,10 +82,10 @@ function App() {
               <Correspondencia token={token} />
             )}
             {moduloActivo === 'asistencia' && token && usuario.rol === 'directora' && (
-              <PlantelDocente token={token} />
+              <PlantelDocente token={token} solicitudesClave={abrirSolicitudesClave} />
             )}
             {moduloActivo === 'asistencia' && token && usuario.rol === 'docente' && (
-              <MiAsistencia token={token} nombreDocente={usuario.nombre_completo} cerrarSesion={cerrarSesion} />
+              <MiAsistencia token={token} usuarioId={usuario.id} nombreDocente={usuario.nombre_completo} cerrarSesion={cerrarSesion} />
             )}
             {moduloActivo === 'auxiliaturas' && token && usuario.rol === 'directora' && (
               <Auxiliaturas token={token} />
