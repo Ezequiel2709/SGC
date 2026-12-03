@@ -12,6 +12,8 @@ import Dashboard from './pages/Dashboard';
 import Correspondencia from './pages/Correspondencia';
 import PlantelDocente from './pages/PlantelDocente';
 import MiAsistencia from './pages/MiAsistencia';
+import InstalacionDocente from './components/InstalacionDocente';
+import { desactivarPushAlSalir } from './lib/pushDocente';
 import './styles/dashboard.css';
 
 function App() {
@@ -74,6 +76,10 @@ function App() {
   // ====================================
 
   function cerrarSesion() {
+    // En un celular compartido no deben seguir llegando avisos tras salir.
+    if (usuario?.rol === 'docente' && token) {
+      void desactivarPushAlSalir(token);
+    }
     setToken(null);
     setUsuario(null);
     setCorreo('');
@@ -125,7 +131,10 @@ function App() {
             )}
 
             {moduloActivo === 'asistencia' && token && usuario.rol === 'docente' && (
-              <MiAsistencia token={token} nombreDocente={usuario.nombre_completo} />
+              <>
+                <InstalacionDocente token={token} />
+                <MiAsistencia token={token} nombreDocente={usuario.nombre_completo} />
+              </>
             )}
 
           </main>

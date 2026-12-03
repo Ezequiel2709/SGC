@@ -1,3 +1,5 @@
+import pushDocenteRouter from './routes/push-docente.js';
+import { iniciarRecordatoriosPush } from './recordatorios-push.js';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -74,6 +76,7 @@ app.use('/api/plantel', autenticar, permitirRoles('directora'), plantelRouter);
 // Portal de asistencia: solamente la cuenta del docente puede marcar sus clases.
 app.use('/api/docente', autenticar, permitirRoles('docente'), asistenciaDocenteRouter);
 app.use('/api/docente', autenticar, permitirRoles('docente'), solicitudesDocenteRouter);
+app.use('/api/docente', autenticar, permitirRoles('docente'), pushDocenteRouter);
 
 // Dirección: supervisión de registros, fotos y decisiones auditables.
 app.use('/api/control-asistencia', autenticar, permitirRoles('directora'), controlAsistenciaRouter);
@@ -103,4 +106,5 @@ app.get('/api/db-test', autenticar, permitirRoles('directora'), async (_req, res
 
 app.listen(PORT, () => {
   console.log(`Servidor SGC ejecutándose en http://localhost:${PORT}`);
+  iniciarRecordatoriosPush();
 });
