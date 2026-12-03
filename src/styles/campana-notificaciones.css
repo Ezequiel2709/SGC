@@ -245,3 +245,51 @@
     max-height: min(74dvh, 580px);
   }
 }
+
+/* Preferencia para avisos Web Push, independiente del sonido de campana. */
+.sgc-notif-push-config {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--sgc-borde, #d6e0ec);
+  background: var(--sgc-superficie-suave, #f6f8fd);
+}
+.sgc-notif-push-config > div { min-width: 0; display: grid; gap: 5px; }
+.sgc-notif-push-config strong {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--sgc-texto, #0b1e3a);
+  font-size: 12px;
+}
+.sgc-notif-push-config small {
+  color: var(--sgc-texto-suave, #374e6b);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.sgc-notif-push-config > button {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--sgc-azul, #0d3b73);
+  border-radius: 8px;
+  background: var(--sgc-superficie, #fff);
+  color: var(--sgc-azul, #0d3b73);
+  font-size: 11px;
+  font-weight: 800;
+}
+.sgc-notif-push-config > button[aria-pressed='true'] {
+  border-color: var(--sgc-borde, #d6e0ec);
+  color: var(--sgc-texto, #0b1e3a);
+}
+.sgc-notif-push-config > button:disabled {
+  opacity: .5; cursor: not-allowed;
+}
+@media (max-width: 390px) {
+  .sgc-notif-push-config { flex-direction: column; align-items: stretch; }
+  .sgc-notif-push-config > button { align-self: flex-start; }
+}
