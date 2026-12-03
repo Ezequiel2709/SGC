@@ -225,7 +225,7 @@ async function enviarPendientes(): Promise<void> {
             
         )
       ORDER BY e.proximo_intento, e.recordatorio_id
-      FOR UPDATE OF e SKIP LOCKED LIMIT 40
+      LIMIT 40 FOR UPDATE OF e SKIP LOCKED
     )
     UPDATE public.sgc_envios_push e
     SET intentos = e.intentos + 1,
