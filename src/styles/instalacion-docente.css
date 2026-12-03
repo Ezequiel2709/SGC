@@ -1,0 +1,12 @@
+.sgc-app-docente{margin:18px 0 24px;padding:18px 20px;background:#f0f6fd;color:#17324b;border:1px solid #b6cee8;border-left:5px solid #ad2132;border-radius:14px}
+.sgc-app-docente h3{margin:0 0 6px;font-size:19px;color:#102f53}
+.sgc-app-docente p{line-height:1.5;margin:6px 0 12px;font-size:14px;color:#294863}
+.sgc-app-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sgc-app-acciones button{border:0;border-radius:9px;background:#145486;color:white;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.sgc-app-acciones button:hover{background:#0d3962}
+.sgc-app-acciones button:disabled{opacity:.6;cursor:not-allowed}
+.sgc-app-acciones .sgc-app-secundario{background:#e3ecf5;color:#123454;border:1px solid #8eaccc}
+.sgc-app-estado{font-weight:700;color:#206148}
+.sgc-app-docente .sgc-app-ayuda{font-size:13px;color:#415a70;margin:10px 0 0}
+.sgc-app-docente .sgc-app-mensaje{font-size:14px;margin:12px 0 0;font-weight:600;color:#173d66}
+@media(max-width:640px){.sgc-app-docente{padding:16px}.sgc-app-acciones button{width:100%}}
