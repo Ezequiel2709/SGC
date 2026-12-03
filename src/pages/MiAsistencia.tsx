@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import {
   marcarMiEntrada, obtenerMiFoto, obtenerMisAsistencias, obtenerMisClases,
-  obtenerMisSolicitudes, enviarMiSolicitud, type MiSolicitud,
+  obtenerMisSolicitudes, obtenerClasesSinRegistro, enviarMiSolicitud, type MiSolicitud, type ClaseSinRegistro,
   type AsistenciaDocente, type ClaseDocente, type MisClases,
 } from '../lib/asistencia';
 import '../styles/asistencia-docente.css';
@@ -52,6 +52,11 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
   const [modal, setModal] = useState<Modal>(null);
   const [claseSolicitud, setClaseSolicitud] = useState('');
   const [fechaSolicitud, setFechaSolicitud] = useState('');
+  const [clasesSinRegistro, setClasesSinRegistro] = useState<ClaseSinRegistro[]>([]);
+  const [cargandoClasesSinRegistro, setCargandoClasesSinRegistro] = useState(false);
+  const [errorClasesSinRegistro, setErrorClasesSinRegistro] = useState('');
+  const [filtroMateriaSinRegistro, setFiltroMateriaSinRegistro] = useState('todas');
+  const [periodoSinRegistro, setPeriodoSinRegistro] = useState<30 | 45>(30);
   const [tipoSolicitud, setTipoSolicitud] = useState<'correccion' | 'justificacion'>('correccion');
   const [motivoSolicitud, setMotivoSolicitud] = useState('');
   const [descripcionSolicitud, setDescripcionSolicitud] = useState('');
@@ -87,6 +92,25 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
   }, [token]);
 
   useEffect(() => { void cargar(); }, [cargar]);
+
+  // Consultar las clases históricas al abrir Corrección; no depende del
+  // horario vigente hoy y se vuelve a consultar en cada apertura del modal.
+  useEffect(() => {
+    if (modal !== 'solicitar' || tipoSolicitud !== 'correccion') return;
+    let activo = true;
+    setCargandoClasesSinRegistro(true);
+    setErrorClasesSinRegistro('');
+    void obtenerClasesSinRegistro(token)
+      .then((clases) => { if (activo) setClasesSinRegistro(clases); })
+      .catch((err) => {
+        if (activo) {
+          setClasesSinRegistro([]);
+          setErrorClasesSinRegistro(err instanceof Error ? err.message : 'No se pudieron consultar las clases sin registro.');
+        }
+      })
+      .finally(() => { if (activo) setCargandoClasesSinRegistro(false); });
+    return () => { activo = false; };
+  }, [token, modal, tipoSolicitud]);
   useEffect(() => {
     if (!foto || !['image/jpeg', 'image/png'].includes(foto.type)) {
       setPreviewFoto(null);
@@ -121,6 +145,17 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
   const claseElegida = clasesHoy.find(c => c.horario_id === seleccion) ?? null;
   const hayClaseHabilitada = clasesHoy.some(c => c.puede_marcar);
   const pendientes = solicitudes.filter(s => s.estado === 'pendiente').length;
+  const materiasSinRegistro = [...new Set(clasesSinRegistro.map(c => c.materia))].sort();
+  const fechaInicioSinRegistro = datos
+    ? new Date(Date.parse(`${datos.fecha}T12:00:00Z`) - periodoSinRegistro * 86400000).toISOString().slice(0, 10)
+    : '';
+  const clasesSinRegistroFiltradas = clasesSinRegistro.filter(c =>
+    c.fecha >= fechaInicioSinRegistro &&
+    (filtroMateriaSinRegistro === 'todas' || c.materia === filtroMateriaSinRegistro)
+  );
+  const claseCorreccionElegida = clasesSinRegistroFiltradas.find(
+    c => c.horario_id === claseSolicitud && c.fecha === fechaSolicitud
+  ) ?? null;
 
   function navegar(nuevaVista: Vista) {
     setVista(nuevaVista);
@@ -131,6 +166,15 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
     if (boton) modalTrigger.current = boton;
     setError('');
     setMensaje('');
+    if (nuevo === 'solicitar') {
+      setTipoSolicitud('correccion');
+      setClaseSolicitud('');
+      setFechaSolicitud('');
+      setMotivoSolicitud('');
+      setDescripcionSolicitud('');
+      setPeriodoSinRegistro(30);
+      setFiltroMateriaSinRegistro('todas');
+    }
     setModal(nuevo);
     setMenuAbierto(false);
   }
@@ -173,7 +217,13 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
     e.preventDefault();
     if (enviandoSolicitud || !datos) return;
     if (!claseSolicitud || !fechaSolicitud || !motivoSolicitud || descripcionSolicitud.trim().length < 10) {
-      setError('Completa clase, fecha, motivo y una descripción de al menos 10 caracteres.');
+      setError(tipoSolicitud === 'correccion'
+        ? 'Selecciona una clase sin registro, el motivo y una descripción de al menos 10 caracteres.'
+        : 'Completa clase, fecha, motivo y una descripción de al menos 10 caracteres.');
+      return;
+    }
+    if (tipoSolicitud === 'correccion' && !claseCorreccionElegida) {
+      setError('Selecciona una clase válida de la lista de clases sin registro.');
       return;
     }
     setEnviandoSolicitud(true); setMensaje(''); setError('');
@@ -278,7 +328,7 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
 
           {vista === 'solicitudes' && <div className="dp16-vista">
             <div className="dp16-seccion-titulo"><div><h2>Solicitudes</h2><p>Consulta las decisiones de Dirección.</p></div><span>{pendientes} pendientes</span></div>
-            <button type="button" className="dp16-btn dp16-btn-rojo dp16-btn-completo" onClick={e => abrirModal('solicitar', e.currentTarget)} disabled={!semana.length}><FilePenLine size={19} aria-hidden="true" /> Nueva solicitud</button>
+            <button type="button" className="dp16-btn dp16-btn-rojo dp16-btn-completo" onClick={e => abrirModal('solicitar', e.currentTarget)}><FilePenLine size={19} aria-hidden="true" /> Nueva solicitud</button>
             <div className="dp16-ayuda-entrada"><HelpCircle size={21} aria-hidden="true" /><p>Pide una <strong>corrección</strong> si diste clase pero no marcaste. Pide una <strong>justificación</strong> si no impartiste clase. Dirección revisará la solicitud.</p></div>
             {solicitudes.length ? <div className="dp16-lista-registros">{solicitudes.map(s => <article key={s.id} className="dp16-registro">
               <div className="dp16-registro-cabeza"><strong>{s.materia}</strong><span className={`dp16-etiqueta ${s.estado === 'aprobada' ? 'habilitado' : s.estado === 'rechazada' ? 'rechazado' : 'pendiente'}`}>{s.estado}</span></div>
@@ -333,18 +383,106 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
             <div className="dp16-form-acciones"><button type="button" className="dp16-btn dp16-btn-outline" disabled={guardando} onClick={cerrarModal}>Cancelar</button><button className="dp16-btn dp16-btn-rojo" disabled={guardando || !foto}><Camera size={18} aria-hidden="true" /> {guardando ? 'Registrando...' : 'Confirmar entrada'}</button></div>
           </form>}
           {modal === 'solicitar' && datos && <form className="dp16-form" onSubmit={solicitarRevision}>
-            <p className="dp16-form-nota">Solicita una corrección si impartiste clase, o una justificación si no pudiste impartirla. Se admiten clases de hoy (después del horario) o de los últimos 45 días.</p>
+            <p className="dp16-form-nota">
+              {tipoSolicitud === 'correccion'
+                ? 'Selecciona la clase que sí impartiste pero cuya entrada olvidaste registrar. La fecha y el horario se completan automáticamente. Dirección revisará tu solicitud.'
+                : 'Solicita una justificación si no pudiste impartir la clase. Se admiten clases de hoy (después de su inicio) o de los últimos 45 días.'}
+            </p>
             <label htmlFor="dp16-tipo">Tipo de solicitud</label>
-            <select id="dp16-tipo" value={tipoSolicitud} onChange={e => { setTipoSolicitud(e.target.value as 'correccion' | 'justificacion'); setMotivoSolicitud(''); }}><option value="correccion">Corrección: impartí clase, pero no marqué</option><option value="justificacion">Justificación: no impartí clase</option></select>
-            <label htmlFor="dp16-clase">Materia y horario</label>
-            <select id="dp16-clase" value={claseSolicitud} onChange={e => setClaseSolicitud(e.target.value)} required><option value="">Selecciona una clase</option>{semana.map(c => <option key={c.horario_id} value={c.horario_id}>{c.materia} · {DIAS[c.dia_semana]} · {c.hora_inicio}</option>)}</select>
-            <label htmlFor="dp16-fecha">Fecha de esa clase</label>
-            <input id="dp16-fecha" type="date" value={fechaSolicitud} max={datos.fecha} min={new Date(Date.parse(`${datos.fecha}T12:00:00Z`) - 45 * 86400000).toISOString().slice(0,10)} onChange={e => setFechaSolicitud(e.target.value)} required />
+            <select id="dp16-tipo" value={tipoSolicitud} onChange={e => {
+              setTipoSolicitud(e.target.value as 'correccion' | 'justificacion');
+              setClaseSolicitud(''); setFechaSolicitud(''); setMotivoSolicitud('');
+              setError('');
+            }}><option value="correccion">Corrección: impartí clase, pero no marqué</option><option value="justificacion">Justificación: no impartí clase</option></select>
+
+            {tipoSolicitud === 'correccion' ? (
+              <div className="dp16-sin-registro">
+                <div className="dp16-sin-registro-encabezado">
+                  <strong>Clases sin registro de asistencia</strong>
+                  <small>Solo aparecen clases programadas sin entrada registrada ni solicitud previa.</small>
+                </div>
+                <div className="dp16-sin-registro-filtros">
+                  <div>
+                    <label htmlFor="dp16-filtro-periodo">Período de búsqueda</label>
+                    <select id="dp16-filtro-periodo" value={periodoSinRegistro} onChange={e => {
+                      setPeriodoSinRegistro(Number(e.target.value) as 30 | 45);
+                      setClaseSolicitud(''); setFechaSolicitud('');
+                    }}>
+                      <option value={30}>Últimos 30 días</option>
+                      <option value={45}>Últimos 45 días</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="dp16-filtro-materia">Filtrar por materia</label>
+                    <select id="dp16-filtro-materia" value={filtroMateriaSinRegistro} onChange={e => {
+                      setFiltroMateriaSinRegistro(e.target.value);
+                      setClaseSolicitud(''); setFechaSolicitud('');
+                    }}>
+                      <option value="todas">Todas mis materias</option>
+                      {materiasSinRegistro.map(materia => <option key={materia} value={materia}>{materia}</option>)}
+                    </select>
+                  </div>
+                </div>
+                {cargandoClasesSinRegistro ? (
+                  <p className="dp16-sin-registro-vacio" role="status">Consultando las clases sin registro...</p>
+                ) : errorClasesSinRegistro ? (
+                  <div className="dp16-aviso dp16-error" role="alert">{errorClasesSinRegistro}</div>
+                ) : clasesSinRegistroFiltradas.length ? (
+                  <fieldset className="dp16-sin-registro-lista">
+                    <legend>Selecciona una clase</legend>
+                    {clasesSinRegistroFiltradas.map(clase => {
+                      const elegida = clase.horario_id === claseSolicitud && clase.fecha === fechaSolicitud;
+                      return (
+                        <label
+                          className={`dp16-sin-registro-opcion${elegida ? ' seleccionada' : ''}`}
+                          key={`${clase.horario_id}-${clase.fecha}`}
+                        >
+                          <input
+                            type="radio"
+                            name="dp16-clase-sin-registro"
+                            checked={elegida}
+                            onChange={() => {
+                              setClaseSolicitud(clase.horario_id);
+                              setFechaSolicitud(clase.fecha);
+                              setError('');
+                            }}
+                          />
+                          <span className="dp16-sin-registro-datos">
+                            <strong>{clase.materia}</strong>
+                            <span><CalendarDays size={15} aria-hidden="true"/> {fechaLegible(clase.fecha)}</span>
+                            <span><Clock3 size={15} aria-hidden="true"/> {clase.hora_inicio}–{clase.hora_fin} · {clase.aula || 'Aula no especificada'}</span>
+                            {clase.estado_asistencia === 'falta' && <small>Registrada como falta: puedes solicitar su revisión.</small>}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                ) : (
+                  <p className="dp16-sin-registro-vacio">No hay clases sin registro disponibles en este período. Puedes ampliar a 45 días o cambiar el filtro de materia.</p>
+                )}
+                {claseCorreccionElegida && (
+                  <p className="dp16-form-nota">
+                    Clase seleccionada: <strong>{claseCorreccionElegida.materia}</strong> · {fechaLegible(claseCorreccionElegida.fecha)} · {claseCorreccionElegida.hora_inicio}.
+                    La solicitud quedará pendiente de revisión por Dirección.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <>
+                <label htmlFor="dp16-clase">Materia y horario</label>
+                <select id="dp16-clase" value={claseSolicitud} onChange={e => setClaseSolicitud(e.target.value)} required>
+                  <option value="">Selecciona una clase</option>
+                  {semana.map(c => <option key={c.horario_id} value={c.horario_id}>{c.materia} · {DIAS[c.dia_semana]} · {c.hora_inicio}</option>)}
+                </select>
+                <label htmlFor="dp16-fecha">Fecha de esa clase</label>
+                <input id="dp16-fecha" type="date" value={fechaSolicitud} max={datos.fecha} min={new Date(Date.parse(`${datos.fecha}T12:00:00Z`) - 45 * 86400000).toISOString().slice(0,10)} onChange={e => setFechaSolicitud(e.target.value)} required />
+              </>
+            )}
             <label htmlFor="dp16-motivo">Motivo</label>
             <select id="dp16-motivo" value={motivoSolicitud} onChange={e => setMotivoSolicitud(e.target.value)} required><option value="">Selecciona un motivo</option>{(tipoSolicitud === 'correccion' ? ['Olvidé realizar el marcado', 'Problema técnico', 'Otro motivo'] : ['Enfermedad', 'Permiso autorizado', 'Actividad suspendida', 'Otro motivo']).map(m => <option key={m} value={m}>{m}</option>)}</select>
             <label htmlFor="dp16-descripcion">Explica lo ocurrido (mínimo 10 caracteres)</label>
             <textarea id="dp16-descripcion" rows={4} minLength={10} maxLength={1200} value={descripcionSolicitud} onChange={e => setDescripcionSolicitud(e.target.value)} required placeholder="Describe lo ocurrido para que Dirección pueda revisarlo" />
-            <div className="dp16-form-acciones"><button type="button" className="dp16-btn dp16-btn-outline" disabled={enviandoSolicitud} onClick={cerrarModal}>Cancelar</button><button className="dp16-btn dp16-btn-rojo" disabled={enviandoSolicitud || !semana.length}><Send size={18} aria-hidden="true" /> {enviandoSolicitud ? 'Enviando...' : 'Enviar a Dirección'}</button></div>
+            <div className="dp16-form-acciones"><button type="button" className="dp16-btn dp16-btn-outline" disabled={enviandoSolicitud} onClick={cerrarModal}>Cancelar</button><button className="dp16-btn dp16-btn-rojo" disabled={enviandoSolicitud || (tipoSolicitud === 'correccion' ? !claseCorreccionElegida : !semana.length)}><Send size={18} aria-hidden="true" /> {enviandoSolicitud ? 'Enviando...' : 'Enviar a Dirección'}</button></div>
           </form>}
           {modal === 'ayuda' && <div className="dp16-ayuda-modal"><p><ShieldCheck size={18} aria-hidden="true" /> El sistema utiliza la hora del servidor de Bolivia.</p><p>La entrada se habilita desde 15 minutos antes hasta 15 minutos después de empezar la clase. Solo se registra entrada; no salida.</p><p>Si necesitas una corrección o justificación, abre «Solicitudes»; Dirección evaluará tu petición.</p><button type="button" className="dp16-btn dp16-btn-rojo" onClick={cerrarModal}>Entendido</button></div>}
         </div>
