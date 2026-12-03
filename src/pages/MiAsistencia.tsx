@@ -288,7 +288,7 @@ export default function MiAsistencia({ token, usuarioId, nombreDocente, cerrarSe
             <p>{vista === 'hoy' ? `Hola, ${nombreDocente}` : 'Dirección de Carrera · Ingeniería en Sistemas'}</p>
           </div>
           <div className="dp16-acciones-encabezado">
-            <CampanaNotificaciones token={token} usuarioId={usuarioId} rol="docente" onAbrirSolicitudes={() => navegar('solicitudes')} />
+            <CampanaNotificaciones token={token} usuarioId={usuarioId} rol="docente" onAbrirSolicitudes={() => navegar('solicitudes')} onAbrirAsistencia={() => navegar('hoy')} />
             <button type="button" className="dp16-btn dp16-btn-outline dp16-refrescar" onClick={() => void cargar()} disabled={cargando}><RefreshCw size={17} aria-hidden="true" /> Actualizar</button>
           </div>
         </header>
