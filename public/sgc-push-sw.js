@@ -33,9 +33,12 @@ self.addEventListener('notificationclick', function (evento) {
       catch { return false; }
     });
     if (existente) {
+      // No navegar una pestaña abierta: una recarga perdería la sesión
+      // que el SGC mantiene en memoria.
       await existente.focus();
-      if (typeof existente.navigate === 'function') await existente.navigate(destino);
+      existente.postMessage({ tipo: 'sgc-ir-asistencia' });
     } else {
+      // Si el SGC estaba cerrado, se abre el login y el docente inicia sesión.
       await self.clients.openWindow(destino);
     }
   })());
