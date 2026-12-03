@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell, BellRing, Check, CheckCheck, ClipboardList, RefreshCw,
-  Volume2, VolumeX, X,
+  Volume2, VolumeX, X, Smartphone, BellOff,
 } from 'lucide-react';
+import {
+  obtenerRecordatorios, marcarRecordatoriosLeidos,
+  obtenerConfigPush, dispositivoAdmitePush, pushSuscritoEnEsteDispositivo,
+  activarPush, desactivarPush, type ConfigPush,
+} from '../lib/recordatorios';
 import { listarSolicitudesControl } from '../lib/controlAsistencia';
 import { obtenerMisSolicitudes } from '../lib/asistencia';
 import '../styles/campana-notificaciones.css';
@@ -13,7 +18,9 @@ type Aviso = {
   titulo: string;
   detalle: string;
   fecha: string;
-  tipo: 'solicitud' | 'respuesta';
+  tipo: 'solicitud' | 'respuesta' | 'recordatorio';
+  recordatorioId?: string;
+  leido?: boolean;
 };
 
 type Props = {
@@ -21,6 +28,7 @@ type Props = {
   usuarioId: number;
   rol: Rol;
   onAbrirSolicitudes: () => void;
+  onAbrirAsistencia?: () => void;
 };
 
 const INTERVALO_MS = 20_000;
@@ -51,7 +59,7 @@ function fechaVisible(valor: string): string {
 }
 
 export default function CampanaNotificaciones({
-  token, usuarioId, rol, onAbrirSolicitudes,
+  token, usuarioId, rol, onAbrirSolicitudes, onAbrirAsistencia,
 }: Props) {
   const claveLeidos = 'sgc-avisos-leidos-v1-' + usuarioId;
   const claveSonido = 'sgc-avisos-sonido-v1-' + usuarioId;
@@ -63,6 +71,10 @@ export default function CampanaNotificaciones({
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [audioError, setAudioError] = useState('');
+  const [pushConfig, setPushConfig] = useState<ConfigPush | null>(null);
+  const [pushActivo, setPushActivo] = useState(false);
+  const [cargandoPush, setCargandoPush] = useState(false);
+  const [errorPush, setErrorPush] = useState('');
   const contenedorRef = useRef<HTMLDivElement>(null);
   const botonRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<AudioContext | null>(null);
@@ -73,6 +85,19 @@ export default function CampanaNotificaciones({
 
   useEffect(() => { sonidoRef.current = sonido; }, [sonido]);
   useEffect(() => { leidosRef.current = leidos; }, [leidos]);
+
+  useEffect(() => {
+    if (rol !== 'docente') return;
+    let valido = true;
+    void Promise.all([obtenerConfigPush(token), pushSuscritoEnEsteDispositivo()])
+      .then(([configuracion, activo]) => {
+        if (valido) { setPushConfig(configuracion); setPushActivo(activo); }
+      })
+      .catch((e: unknown) => {
+        if (valido) setErrorPush(e instanceof Error ? e.message : 'No se pudo consultar la configuración push.');
+      });
+    return () => { valido = false; };
+  }, [token, rol]);
 
   const reproducir = useCallback(async () => {
     try {
@@ -124,7 +149,10 @@ export default function CampanaNotificaciones({
           tipo: 'solicitud' as const,
         }));
       } else if (rol === 'docente') {
-        const solicitudes = await obtenerMisSolicitudes(token);
+        const [solicitudes, recordatorios] = await Promise.all([
+          obtenerMisSolicitudes(token),
+          obtenerRecordatorios(token).catch(() => []),
+        ]);
         siguientes = solicitudes
           .filter(s => s.estado !== 'pendiente' && Boolean(s.fecha_revision))
           .map(s => ({
@@ -134,6 +162,15 @@ export default function CampanaNotificaciones({
             fecha: s.fecha_revision ?? s.fecha_solicitud,
             tipo: 'respuesta' as const,
           }));
+        siguientes.push(...recordatorios.map(r => ({
+          id: 'recordatorio:' + r.id,
+          titulo: r.titulo,
+          detalle: r.mensaje,
+          fecha: r.fecha,
+          tipo: 'recordatorio' as const,
+          recordatorioId: r.id,
+          leido: r.leido,
+        })));
       }
       siguientes.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id));
 
@@ -141,7 +178,7 @@ export default function CampanaNotificaciones({
       const conocidos = conocidosRef.current;
       if (conocidos && sonidoRef.current && document.visibilityState === 'visible') {
         const nuevosSinLeer = siguientes.some(
-          aviso => !conocidos.has(aviso.id) && !leidosRef.current.includes(aviso.id)
+          aviso => !conocidos.has(aviso.id) && !leidosRef.current.includes(aviso.id) && !aviso.leido
         );
         if (nuevosSinLeer) void reproducir();
       }
@@ -191,6 +228,17 @@ export default function CampanaNotificaciones({
   }, [abierto]);
 
   function guardarLeidos(ids: string[]) {
+    const recordatoriosLeidos = avisos
+      .filter(a => a.recordatorioId && ids.includes(a.id) && !a.leido)
+      .map(a => a.recordatorioId as string);
+    if (recordatoriosLeidos.length) {
+      void marcarRecordatoriosLeidos(token, recordatoriosLeidos.slice(0, 100))
+        .catch((e: unknown) => setError(e instanceof Error ? e.message : 'No se pudo marcar el aviso como leído.'));
+      setAvisos(actuales => actuales.map(a =>
+        a.recordatorioId && recordatoriosLeidos.includes(a.recordatorioId)
+          ? { ...a, leido: true } : a
+      ));
+    }
     const actualizados = Array.from(new Set(ids)).slice(-MAXIMO_LEIDOS);
     leidosRef.current = actualizados;
     setLeidos(actualizados);
@@ -210,7 +258,27 @@ export default function CampanaNotificaciones({
     if (nuevo) void reproducir(); // Un clic del usuario habilita audio en navegadores compatibles.
   }
 
-  const noLeidos = avisos.filter(aviso => !leidos.includes(aviso.id));
+  async function cambiarPush() {
+    if (!pushConfig?.disponible || !pushConfig.publicKey) {
+      setErrorPush('El servidor todavía no está configurado para avisos push.');
+      return;
+    }
+    setCargandoPush(true);
+    setErrorPush('');
+    try {
+      if (pushActivo) {
+        await desactivarPush(token);
+        setPushActivo(false);
+      } else {
+        await activarPush(token, pushConfig.publicKey);
+        setPushActivo(true);
+      }
+    } catch (e) {
+      setErrorPush(e instanceof Error ? e.message : 'No se pudo cambiar el permiso push.');
+    } finally { setCargandoPush(false); }
+  }
+
+  const noLeidos = avisos.filter(aviso => !leidos.includes(aviso.id) && !aviso.leido);
   const total = noLeidos.length;
 
   return (
@@ -254,6 +322,28 @@ export default function CampanaNotificaciones({
             <button type="button" aria-label="Actualizar notificaciones" title="Actualizar"
               onClick={() => { void actualizar(); }}><RefreshCw size={17} aria-hidden="true" /></button>
           </div>
+          {rol === 'docente' && (
+            <div className="sgc-notif-push-config">
+              <div>
+                <strong><Smartphone size={16} aria-hidden="true" /> Avisos con la aplicación cerrada</strong>
+                <small>{!dispositivoAdmitePush()
+                  ? 'Necesitas HTTPS y un navegador compatible. En iPhone instala SGC en la pantalla de inicio.'
+                  : !pushConfig?.disponible
+                    ? 'Falta configurar Web Push en el backend.'
+                    : pushActivo ? 'Notificaciones del dispositivo activadas.' : 'Actívalas para recibir recordatorios fuera del SGC.'}</small>
+              </div>
+              <button
+                type="button"
+                disabled={cargandoPush || !dispositivoAdmitePush() || !pushConfig?.disponible}
+                onClick={() => { void cambiarPush(); }}
+                aria-pressed={pushActivo}
+              >
+                {pushActivo ? <><BellOff size={15} aria-hidden="true" /> Desactivar</> :
+                  <><Bell size={15} aria-hidden="true" /> Activar avisos</>}
+              </button>
+            </div>
+          )}
+          {errorPush && <p className="sgc-notif-error" role="alert">{errorPush}</p>}
 
           {audioError && <p className="sgc-notif-error" role="status">{audioError}</p>}
           {error && <p className="sgc-notif-error" role="alert">{error}</p>}
@@ -271,7 +361,7 @@ export default function CampanaNotificaciones({
           {!!avisos.length && (
             <div className="sgc-notif-lista">
               {avisos.slice(0, 30).map(aviso => {
-                const leido = leidos.includes(aviso.id);
+                const leido = leidos.includes(aviso.id) || aviso.leido === true;
                 return (
                   <article key={aviso.id} className={'sgc-notif-item' + (leido ? '' : ' no-leido')}>
                     <span className="sgc-notif-punto" aria-hidden="true" />
@@ -283,9 +373,13 @@ export default function CampanaNotificaciones({
                         <button type="button" onClick={() => {
                           marcarLeido(aviso.id);
                           setAbierto(false);
-                          onAbrirSolicitudes();
+                          if (aviso.tipo === 'recordatorio' && onAbrirAsistencia) {
+                            onAbrirAsistencia();
+                          } else {
+                            onAbrirSolicitudes();
+                          }
                         }}>
-                          Ver en asistencia
+                          {aviso.tipo === 'recordatorio' ? 'Ver mi asistencia' : 'Ver en asistencia'}
                         </button>
                         {!leido && (
                           <button type="button" onClick={() => marcarLeido(aviso.id)}>
