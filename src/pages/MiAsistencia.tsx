@@ -94,6 +94,20 @@ export default function MiAsistencia({ token, usuarioId, nombreDocente, cerrarSe
 
   useEffect(() => { void cargar(); }, [cargar]);
 
+  // Al tocar una notificación push, volver a «Mi asistencia» sin
+  // recargar la página ni perder la sesión del docente.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const manejarNotificacion = (evento: MessageEvent) => {
+      if (evento.data?.tipo === 'sgc-ir-asistencia') {
+        setVista('hoy');
+        void cargar();
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', manejarNotificacion);
+    return () => navigator.serviceWorker.removeEventListener('message', manejarNotificacion);
+  }, [cargar]);
+
   // Consultar las clases históricas al abrir Corrección; no depende del
   // horario vigente hoy y se vuelve a consultar en cada apertura del modal.
   useEffect(() => {
