@@ -51,6 +51,66 @@ function falloInterno(res: { status: (s: number) => { json: (x: object) => void 
   res.status(500).json({ mensaje: 'No se pudo completar la operación. Comprueba la migración SQL del Bloque 3.' });
 }
 
+// DOCENTE: clases anteriores sin marcación, calculadas desde horarios históricos.
+// No se recibe un docente_id: únicamente se consultan las clases de la cuenta autenticada.
+// La misma ventana de 45 días que valida POST /solicitudes permite ampliar la búsqueda.
+solicitudesDocenteRouter.get('/clases-sin-registro', async (_req, res) => {
+  const usuarioId = res.locals.usuario.id as string;
+  try {
+    const resultado = await pool.query(`
+      WITH fechas AS (
+        SELECT dia::date AS fecha
+        FROM generate_series(
+          (now() AT TIME ZONE 'America/La_Paz')::date - INTERVAL '45 days',
+          (now() AT TIME ZONE 'America/La_Paz')::date,
+          INTERVAL '1 day'
+        ) AS dia
+      )
+      SELECT h.id::text AS horario_id,
+             TO_CHAR(f.fecha, 'YYYY-MM-DD') AS fecha,
+             m.nombre AS materia, m.codigo AS codigo_materia,
+             a.gestion, h.dia_semana, h.aula,
+             TO_CHAR(h.hora_inicio, 'HH24:MI') AS hora_inicio,
+             TO_CHAR(h.hora_fin, 'HH24:MI') AS hora_fin,
+             r.estado AS estado_asistencia
+      FROM fechas f
+      JOIN public.horarios_clase h
+        ON h.dia_semana = EXTRACT(ISODOW FROM f.fecha)::integer
+       AND h.vigencia_desde <= f.fecha
+       AND (h.vigencia_hasta IS NULL OR h.vigencia_hasta >= f.fecha)
+      JOIN public.asignaciones_docentes a ON a.id = h.asignacion_id
+      JOIN public.docentes d ON d.id = a.docente_id
+      JOIN public.perfiles p ON p.id = d.perfil_id
+      JOIN public.materias m ON m.id = a.materia_id
+      LEFT JOIN public.asistencias r
+        ON r.horario_id = h.id AND r.fecha = f.fecha
+      LEFT JOIN public.solicitudes_asistencia s
+        ON s.horario_id = h.id AND s.fecha_clase = f.fecha
+      WHERE d.perfil_id = $1
+        AND p.rol = 'docente' AND p.activo = TRUE
+        AND d.activo = TRUE AND a.activo = TRUE
+        AND h.activo = TRUE AND m.activo = TRUE
+        AND a.gestion = EXTRACT(YEAR FROM f.fecha)::integer
+        AND (r.id IS NULL OR r.estado = 'falta')
+        AND s.id IS NULL
+        AND (
+          f.fecha < (now() AT TIME ZONE 'America/La_Paz')::date
+          OR (
+            f.fecha = (now() AT TIME ZONE 'America/La_Paz')::date
+            AND (now() AT TIME ZONE 'America/La_Paz')::time
+              > (h.hora_inicio + INTERVAL '15 minutes')::time
+          )
+        )
+      ORDER BY f.fecha DESC, h.hora_inicio DESC, m.nombre
+      LIMIT 1000
+    `, [usuarioId]);
+
+    res.json({ clases: resultado.rows });
+  } catch (error) {
+    falloInterno(res, error, 'Listar clases sin registro del docente:');
+  }
+});
+
 // DOCENTE: generar una solicitud solamente para sus clases y su propia cuenta.
 solicitudesDocenteRouter.post('/solicitudes', async (req, res) => {
   const usuarioId = res.locals.usuario.id as string;
