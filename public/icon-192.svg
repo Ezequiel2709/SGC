@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512" role="img" aria-label="SGC">
+<rect width="512" height="512" rx="110" fill="#12365C"/>
+<path d="M80 138c74-28 132-24 176 8 44-32 102-36 176-8v236c-69-24-132-20-176 12-44-32-107-36-176-12V138Z" fill="#fff"/>
+<path d="M256 146v240" stroke="#CB2734" stroke-width="22" stroke-linecap="round"/>
+<path d="M114 195c47-11 83-9 113 6M114 250c47-10 83-8 113 7M398 195c-47-11-83-9-113 6M398 250c-47-10-83-8-113 7" fill="none" stroke="#93B4D3" stroke-width="12" stroke-linecap="round"/>
+<rect x="112" y="318" width="288" height="88" rx="30" fill="#CB2734"/>
+<text x="256" y="380" text-anchor="middle" font-size="74" font-weight="800" fill="white" font-family="Arial,Helvetica,sans-serif">SGC</text>
+</svg>
