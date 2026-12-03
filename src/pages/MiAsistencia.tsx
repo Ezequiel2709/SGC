@@ -11,10 +11,11 @@ import {
   obtenerMisSolicitudes, obtenerClasesSinRegistro, enviarMiSolicitud, type MiSolicitud, type ClaseSinRegistro,
   type AsistenciaDocente, type ClaseDocente, type MisClases,
 } from '../lib/asistencia';
+import CampanaNotificaciones from '../components/CampanaNotificaciones';
 import '../styles/asistencia-docente.css';
 import '../styles/portal-docente-mobile.css';
 
-type Props = { token: string; nombreDocente: string; cerrarSesion: () => void };
+type Props = { token: string; usuarioId: number; nombreDocente: string; cerrarSesion: () => void };
 type Vista = 'hoy' | 'horario' | 'solicitudes' | 'historial';
 type Modal = 'marcar' | 'solicitar' | 'ayuda' | null;
 const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -43,7 +44,7 @@ function estadoClase(c: ClaseDocente) {
   return { texto: 'Fuera de la ventana', clase: 'fuera' };
 }
 
-export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Props) {
+export default function MiAsistencia({ token, usuarioId, nombreDocente, cerrarSesion }: Props) {
   const [datos, setDatos] = useState<MisClases | null>(null);
   const [historial, setHistorial] = useState<AsistenciaDocente[]>([]);
   const [solicitudes, setSolicitudes] = useState<MiSolicitud[]>([]);
@@ -286,7 +287,10 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
             <h1>{vista === 'hoy' ? 'Mi asistencia' : vista === 'horario' ? 'Mi horario' : vista === 'solicitudes' ? 'Mis solicitudes' : 'Mi historial'}</h1>
             <p>{vista === 'hoy' ? `Hola, ${nombreDocente}` : 'Dirección de Carrera · Ingeniería en Sistemas'}</p>
           </div>
-          <button type="button" className="dp16-btn dp16-btn-outline dp16-refrescar" onClick={() => void cargar()} disabled={cargando}><RefreshCw size={17} aria-hidden="true" /> Actualizar</button>
+          <div className="dp16-acciones-encabezado">
+            <CampanaNotificaciones token={token} usuarioId={usuarioId} rol="docente" onAbrirSolicitudes={() => navegar('solicitudes')} />
+            <button type="button" className="dp16-btn dp16-btn-outline dp16-refrescar" onClick={() => void cargar()} disabled={cargando}><RefreshCw size={17} aria-hidden="true" /> Actualizar</button>
+          </div>
         </header>
 
         <nav className="dp16-tabs" aria-label="Secciones del portal docente">
