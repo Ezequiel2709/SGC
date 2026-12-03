@@ -154,7 +154,7 @@ async function crearRecordatorios(): Promise<void> {
           SELECT 1 FROM public.asistencias asistencia
           WHERE asistencia.horario_id = h.id
             AND asistencia.fecha = f.fecha
-            AND asistencia.estado <> 'falta'
+            
         )
     )
     INSERT INTO public.sgc_recordatorios_clase
@@ -189,7 +189,7 @@ async function prepararEnvios(): Promise<void> {
       AND NOT EXISTS (
         SELECT 1 FROM public.asistencias a
         WHERE a.horario_id = n.horario_id AND a.fecha = n.fecha_clase
-          AND a.estado <> 'falta'
+          
       )
     ON CONFLICT DO NOTHING
   `);
@@ -222,7 +222,7 @@ async function enviarPendientes(): Promise<void> {
         AND NOT EXISTS (
           SELECT 1 FROM public.asistencias a
           WHERE a.horario_id = n.horario_id AND a.fecha = n.fecha_clase
-            AND a.estado <> 'falta'
+            
         )
       ORDER BY e.proximo_intento, e.recordatorio_id
       FOR UPDATE OF e SKIP LOCKED LIMIT 40
