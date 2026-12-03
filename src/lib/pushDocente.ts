@@ -42,3 +42,17 @@ export function decodificarClaveVapid(clave: string): ArrayBuffer {
   for (let i = 0; i < bytes.length; i++) salida[i] = bytes.charCodeAt(i);
   return salida.buffer;
 }
+
+/** Al cerrar sesión se desconecta el navegador de la cuenta anterior. */
+export async function desactivarPushAlSalir(token: string): Promise<void> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const sw = await navigator.serviceWorker.ready;
+    const suscripcion = await sw.pushManager.getSubscription();
+    if (!suscripcion) return;
+    try { await borrarSuscripcion(token, suscripcion); }
+    finally { await suscripcion.unsubscribe(); }
+  } catch (error) {
+    console.warn('No fue posible desactivar los avisos al cerrar sesión:', error);
+  }
+}
