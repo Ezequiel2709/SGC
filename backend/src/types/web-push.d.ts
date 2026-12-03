@@ -18,7 +18,7 @@ declare module 'web-push' {
 
   export function sendNotification(
     subscription: SuscripcionPush,
-    payload?: string | Buffer,
+    payload?: string,
     options?: OpcionesEnvioPush
   ): Promise<unknown>;
 }
