@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { LogOut, Moon, Sun, UserRound } from 'lucide-react';
+import CampanaNotificaciones from './CampanaNotificaciones';
 
 type HeaderProps = {
   nombreUsuario: string;
-  rol: string;
+  rol: 'directora' | 'secretaria' | 'docente';
+  token: string | null;
+  usuarioId: number;
+  onAbrirSolicitudes: () => void;
   cerrarSesion: () => void;
 };
 
@@ -18,7 +22,7 @@ function temaInicial(): Tema {
   }
 }
 
-export default function Header({ nombreUsuario, rol, cerrarSesion }: HeaderProps) {
+export default function Header({ nombreUsuario, rol, token, usuarioId, onAbrirSolicitudes, cerrarSesion }: HeaderProps) {
   const [tema, setTema] = useState<Tema>(temaInicial);
 
   useEffect(() => {
@@ -37,6 +41,9 @@ export default function Header({ nombreUsuario, rol, cerrarSesion }: HeaderProps
         <p>Ingeniería en Sistemas</p>
       </div>
       <div className="sgc-header-usuario">
+        {rol === 'directora' && token && (
+          <CampanaNotificaciones token={token} usuarioId={usuarioId} rol={rol} onAbrirSolicitudes={onAbrirSolicitudes} />
+        )}
         <button
           type="button"
           className="sgc-tema-toggle"
