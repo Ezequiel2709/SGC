@@ -399,7 +399,7 @@ export default function MiAsistencia({ token, nombreDocente, cerrarSesion }: Pro
               <div className="dp16-sin-registro">
                 <div className="dp16-sin-registro-encabezado">
                   <strong>Clases sin registro de asistencia</strong>
-                  <small>Solo aparecen clases programadas sin entrada registrada ni solicitud previa.</small>
+                  <small>Solo aparecen clases programadas sin entrada registrada ni solicitud previa. Selecciona únicamente una clase que realmente impartiste; si hubo una suspensión no registrada, podría aparecer en la lista.</small>
                 </div>
                 <div className="dp16-sin-registro-filtros">
                   <div>
