@@ -78,6 +78,30 @@ export async function obtenerMiFoto(token: string, asistenciaId: string): Promis
   return URL.createObjectURL(foto);
 }
 
+export type ClaseSinRegistro = {
+  horario_id: string;
+  fecha: string;
+  materia: string;
+  codigo_materia: string;
+  gestion: number;
+  dia_semana: number;
+  aula: string | null;
+  hora_inicio: string;
+  hora_fin: string;
+  estado_asistencia: string | null;
+};
+
+// Las fechas y materias se calculan en el backend a partir de los horarios
+// vigentes de cada día; el docente no introduce manualmente la fecha.
+export async function obtenerClasesSinRegistro(token: string): Promise<ClaseSinRegistro[]> {
+  const respuesta = await fetch(`${API_URL}/api/docente/clases-sin-registro`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!respuesta.ok) throw new Error(await mensajeError(respuesta));
+  const datos = await respuesta.json() as { clases: ClaseSinRegistro[] };
+  return datos.clases;
+}
+
 export type MiSolicitud = {
   id: string;
   tipo: 'correccion' | 'justificacion';
