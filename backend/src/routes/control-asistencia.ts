@@ -64,7 +64,7 @@ solicitudesDocenteRouter.get('/clases-sin-registro', async (_req, res) => {
           (now() AT TIME ZONE 'America/La_Paz')::date - INTERVAL '45 days',
           (now() AT TIME ZONE 'America/La_Paz')::date,
           INTERVAL '1 day'
-        ) AS dia
+        ) AS serie(dia)
       )
       SELECT h.id::text AS horario_id,
              TO_CHAR(f.fecha, 'YYYY-MM-DD') AS fecha,
