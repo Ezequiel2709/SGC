@@ -17,7 +17,7 @@ import '../styles/plantel-iconos-bloque10.css';
 import '../styles/modal-asignaciones-bloque12.css';
 import '../styles/plantel-completado-bloque13-15.css';
 
-type Props = { token: string };
+type Props = { token: string; solicitudesClave?: number };
 type SeccionPlantel = 'docentes' | 'materias' | 'asignaciones' | 'horarios' | 'asistencias' | 'reportes';
 const opcionesPlantel: { id: SeccionPlantel; nombre: string; icono: LucideIcon; descripcion: string }[] = [
   { id: 'docentes', nombre: 'Docentes', icono: UsersRound, descripcion: 'Cuentas y datos de docentes' },
@@ -31,13 +31,18 @@ const dias = ['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Dom
 
 const vacio: ResumenPlantel = { docentes: [], materias: [], asignaciones: [], horarios: [] };
 
-export default function PlantelDocente({ token }: Props) {
+export default function PlantelDocente({ token, solicitudesClave = 0 }: Props) {
   const [datos, setDatos] = useState<ResumenPlantel>(vacio);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [seccionActiva, setSeccionActiva] = useState<SeccionPlantel>('docentes');
+
+  // La campana de Dirección abre directamente la sección de asistencias y solicitudes.
+  useEffect(() => {
+    if (solicitudesClave > 0) setSeccionActiva('asistencias');
+  }, [solicitudesClave]);
   const [nuevoDocente, setNuevoDocente] = useState(false);
   const [nuevaMateria, setNuevaMateria] = useState(false);
   const [nuevaAsignacion, setNuevaAsignacion] = useState(false);
