@@ -6,14 +6,20 @@
 :root,
 :root[data-sgc-tema='claro'] {
   color-scheme: light;
-  --sgc-azul: #153b73;
-  --sgc-rojo: #bd2944;
-  --sgc-fondo: #f2f5fa;
+  /* Sincroniza las variables base de index.css para evitar encabezados
+     blanquecinos cuando el dispositivo prefiere oscuro y el SGC está en claro. */
+  --text: #374e6b;
+  --text-h: #0b1e3a;
+  --bg: #f3f6fb;
+  --border: #d6e0ec;
+  --sgc-azul: #0d3b73;
+  --sgc-rojo: #c62839;
+  --sgc-fondo: #f3f6fb;
   --sgc-superficie: #ffffff;
   --sgc-superficie-suave: #f7f9fc;
-  --sgc-texto: #1a2a42;
-  --sgc-texto-suave: #6c7b92;
-  --sgc-borde: #e2e8f1;
+  --sgc-texto: #0b1e3a;
+  --sgc-texto-suave: #374e6b;
+  --sgc-borde: #d6e0ec;
   --sgc-sombra: 0 12px 30px rgba(28, 53, 89, .055);
   --sgc-sidebar-fondo: #102b55;
   --sgc-sidebar-texto: #e8f0fc;
@@ -25,6 +31,10 @@
 
 :root[data-sgc-tema='oscuro'] {
   color-scheme: dark;
+  --text: #afc0d9;
+  --text-h: #f4f7ff;
+  --bg: #0a1428;
+  --border: #283d5e;
   --sgc-azul: #9dbdff;
   --sgc-rojo: #ff8aa3;
   --sgc-fondo: #0a1428;
@@ -222,4 +232,134 @@ body { margin: 0; color: var(--sgc-texto); background: var(--sgc-fondo); font: 1
   .sgc-seccion-titulo{align-items:start;flex-direction:column;}
   .sgc-periodo{display:none;}
   .sgc-reciente-fecha{display:none;}
+}
+
+
+/* =========================================================
+   MEJORA LEGIBILIDAD EN TEMA CLARO (referencia dashboard FINI)
+   Texto azul marino, secundarios contrastados, tipografía
+   más cómoda sin alterar estructura ni el modo oscuro.
+   ========================================================= */
+:root:not([data-sgc-tema='oscuro']) .sgc-header-titulo h1 {
+  color: #0b1e3a;
+  font-size: 21px;
+  font-weight: 800;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-header-titulo p,
+:root:not([data-sgc-tema='oscuro']) .sgc-usuario-info span {
+  color: #374e6b;
+  font-size: 12.5px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-usuario-info strong {
+  color: #0b1e3a;
+  font-size: 13px;
+  font-weight: 800;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard-miga {
+  font-size: 12.5px;
+  color: #374e6b;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-hero h2 {
+  color: #fff;
+  font-size: clamp(28px, 3.2vw, 41px);
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-hero p {
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.55;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-hero-ceja {
+  color: #f2f7ff;
+  font-size: 11px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-hero-fecha {
+  color: #fff;
+  font-size: 13px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-seccion-titulo h3 {
+  color: #0b1e3a;
+  font-size: clamp(21px, 2.15vw, 27px);
+  font-weight: 850;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-seccion-titulo p {
+  color: #374e6b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-periodo {
+  color: #213a5b;
+  font-size: 13px;
+  font-weight: 650;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-stat-detalle {
+  color: #172b4b;
+  font-size: 14px;
+  font-weight: 800;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-indicador strong {
+  color: #0b1e3a;
+  font-size: 37px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-indicador p {
+  color: #374e6b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-acceso {
+  color: #0b1e3a;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-acceso strong {
+  color: #0b1e3a;
+  font-size: 15px;
+  font-weight: 800;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-acceso small {
+  color: #374e6b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-acceso-flecha {
+  color: #0d3b73;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-panel-header h3 {
+  color: #0b1e3a;
+  font-size: 18px;
+  font-weight: 800;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-panel-header p,
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-panel-vacio {
+  color: #374e6b;
+  font-size: 13px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-reciente-contenido strong {
+  color: #0b1e3a;
+  font-size: 13.5px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-reciente-contenido small,
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-reciente-fecha {
+  color: #374e6b;
+  font-size: 12px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-info-recuadro strong {
+  color: #0b1e3a;
+  font-size: 14px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-info-recuadro p {
+  color: #374e6b;
+  font-size: 13px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-link-discreto {
+  color: #0d3b73;
+  font-size: 13px;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-layout .sgc-pagina-encabezado p {
+  color: #374e6b;
+}
+:root:not([data-sgc-tema='oscuro']) .sgc-layout .sgc-pagina-encabezado h2 {
+  color: #0b1e3a;
+}
+@media (max-width: 700px) {
+  :root:not([data-sgc-tema='oscuro']) .sgc-header-titulo h1 { font-size: 16px; }
+  :root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-hero h2 { font-size: 27px; }
+  :root:not([data-sgc-tema='oscuro']) .sgc-dashboard .sgc-indicador strong { font-size: 33px; }
 }
