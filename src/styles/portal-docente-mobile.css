@@ -235,6 +235,8 @@
     border-color:#4a6590;
   }
   .docente-portal16 .sgc-notif-panel {
+    position:fixed;
+    width:auto;
     top:77px;
     left:12px;
     right:12px;
