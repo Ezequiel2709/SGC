@@ -7,6 +7,7 @@ import correspondenciaRouter from './routes/correspondencia.js';
 import plantelRouter from './routes/plantel.js';
 import asistenciaDocenteRouter from './routes/asistencia-docente.js';
 import { controlAsistenciaRouter, solicitudesDocenteRouter } from './routes/control-asistencia.js';
+import { recordatoriosDocenteRouter, iniciarPlanificadorRecordatorios } from './routes/recordatorios-docente.js';
 import reportesAsistenciaRouter from './routes/reportes-asistencia.js';
 import auxiliaturasRouter from './routes/auxiliaturas.js';
 import procesosAuxRouter from './routes/auxiliaturas-procesos.js';
@@ -85,6 +86,7 @@ app.use('/api/titulaciones', autenticar, permitirRoles('directora'), titulacione
 // Portal de asistencia: solamente la cuenta del docente puede marcar sus clases.
 app.use('/api/docente', autenticar, permitirRoles('docente'), asistenciaDocenteRouter);
 app.use('/api/docente', autenticar, permitirRoles('docente'), solicitudesDocenteRouter);
+app.use('/api/docente', autenticar, permitirRoles('docente'), recordatoriosDocenteRouter);
 
 // Dirección: supervisión de registros, fotos y decisiones auditables.
 app.use('/api/control-asistencia', autenticar, permitirRoles('directora'), controlAsistenciaRouter);
@@ -114,4 +116,5 @@ app.get('/api/db-test', autenticar, permitirRoles('directora'), async (_req, res
 
 app.listen(PORT, () => {
   console.log(`Servidor SGC ejecutándose en http://localhost:${PORT}`);
+  iniciarPlanificadorRecordatorios();
 });
